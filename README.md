@@ -1,64 +1,77 @@
-# StreamSoundCast
+# StreamSoundCast: Audio streaming between two Windows PCs over LAN
 
-StreamSoundCast передаёт звук между двумя Windows-компьютерами в локальной сети. Оба компьютера могут одновременно отправлять звук системы или выбранного приложения и микрофон. У каждого направления собственная громкость и выключатель.
+**English** · [Русский](README.ru.md)
 
-## Интерфейс
+StreamSoundCast is a two-way LAN audio mixer for Windows. Stream system audio or the sound of a single application to a second PC, with the microphone on a separate channel. Both computers can send and receive audio at the same time, with separate volume and mute controls.
 
-![Микшер StreamSoundCast с четырьмя каналами и индикаторами уровня](docs/screenshots/mixer.png)
+**[Download for Windows x64](https://github.com/daniilsiri/StreamSoundCast/releases/latest)** · [Project website (Russian)](https://daniilsiri.github.io/StreamSoundCast/)
 
-![Настройки источников и устройств вывода звука](docs/screenshots/audio-settings.png)
+![StreamSoundCast mixer with separate send and receive controls for PC audio and microphone](docs/screenshots/mixer.png)
 
-## Запуск
+## What you can do
 
-1. Скачайте установщик из [GitHub Releases](https://github.com/daniilsiri/StreamSoundCast/releases/latest) и установите приложение на оба компьютера.
-2. Нажмите **Подключить** в верхней панели и выберите второй компьютер. Если он отсутствует в списке, воспользуйтесь кнопкой **Подключить по IP**. Свой IPv4-адрес можно посмотреть в **Настройках → Локальная сеть**.
-3. Сравните шестизначный код на обоих экранах и нажмите **Код совпадает** на обоих компьютерах.
-4. В разделе **Настройки → Аудио** выберите источник звука ПК, микрофон и устройства для воспроизведения входящего звука. Источником может быть весь системный звук, отдельное устройство вывода или приложение. Для подсказки наведите указатель на значок ⓘ рядом с полем. Отправка микрофона при первом запуске выключена. Включите её в микшере при необходимости.
+- **Stream PC audio over a local network.** Capture the full Windows mix, a specific output device, or audio from a single app.
+- **Send game audio from a gaming PC to a streaming PC.** Select the game as the audio source to leave unrelated apps and system notifications out of the stream.
+- **Send a microphone separately.** Adjust or mute the mic without changing the computer-audio level.
+- **Receive audio while sending it.** Each PC can control its outgoing and incoming audio independently.
 
-Микшер показывает имена аудиоустройств и качество связи. В **Настройках → Оформление** можно выбрать русский, английский, немецкий, испанский или французский язык, тему и один из шести акцентов.
+## How to stream audio between two PCs
 
-StreamSoundCast проверяет GitHub Releases при запуске. В **Настройках → Обновления** можно повторить проверку и установить найденную версию. Установщик обновления проверяется по цифровой подписи. Для перехода с версий 0.1.x один раз запустите установщик StreamSoundCast. Программа загрузит сохранённые настройки.
+1. Download the Windows x64 installer from [GitHub Releases](https://github.com/daniilsiri/StreamSoundCast/releases/latest) and install it on both computers. Connect both PCs to the same local network.
+2. Click **Connect** and select the other PC. If it does not appear, click **Connect by IP**. Find the receiving PC’s IPv4 address under **Settings → Local network**.
+3. Compare the six-digit pairing code on both screens and click **Code matches** on both PCs.
+4. Open **Settings → Audio** to select the source, microphone, and playback devices. Microphone sending is off at first launch; turn it on in the mixer if you need it.
 
-Для обнаружения и приёма аудио разрешите StreamSoundCast в брандмауэре Windows для частного профиля. Приложение использует TCP 45800 для управления, UDP 45801 для аудио и UDP 45802 для поиска компьютеров.
+![Audio settings for capture sources and playback devices](docs/screenshots/audio-settings.png)
 
-Захват выбранного приложения и исключение собственного процесса доступны начиная со сборки Windows 20348. Если исключение процесса недоступно, приложение использует обычный WASAPI loopback и приостанавливает входящее воспроизведение. При захвате системного звука StreamSoundCast подавляет копии входящего аудио, которые возвращают сторонние виртуальные микшеры. Для микрофона используется акустическое эхоподавление Windows на совместимых устройствах.
+The mixer shows audio device names and connection quality. Switch the UI language or theme in **Settings → Appearance**. The interface is available in English, Russian, German, Spanish, and French.
 
-Если источником выбран отдельный выход, воспроизведение входящего звука через этот же выход приостанавливается, чтобы звук не отправлялся обратно на второй ПК. Для одновременной отправки и приёма выберите другой выход для воспроизведения.
+## Requirements and troubleshooting
 
-## Сборка из исходников
+- **Can I capture one application?** Per-app audio capture and exclusion of StreamSoundCast’s own process require Windows build 20348 or newer. If process exclusion is unavailable, the app falls back to standard WASAPI loopback and pauses incoming playback to prevent feedback.
+- **What if the other PC is not detected?** Try **Connect by IP** and allow StreamSoundCast through Windows Firewall on the Private profile. It uses TCP 45800 for control, UDP 45801 for audio, and UDP 45802 for discovery.
+- **Why does incoming playback pause when capturing an output device?** StreamSoundCast pauses playback if the selected capture and incoming playback devices are the same, to avoid sending audio back to the other PC. Select a different playback output to send and receive simultaneously.
+- **What about echo or duplicate audio?** During system audio capture, StreamSoundCast suppresses copies of incoming audio returned by third-party virtual mixers. The microphone uses Windows acoustic echo cancellation on compatible devices.
+- **Does the audio go through the internet?** No. Audio travels over your local network. Internet access is used to download the app and check for GitHub Releases.
 
-Понадобятся Rust stable, Node.js, CMake, Visual Studio Build Tools с инструментами C++ и WebView2. Запускайте команды в корне проекта.
+## Updates
+
+StreamSoundCast checks for releases on startup. Use **Settings → Updates** to check again or install an available update. The updater verifies the installer signature. To upgrade from 0.1.x, run the new installer once; the app loads your saved settings.
+
+## Build from source
+
+Install stable Rust, Node.js, CMake, Visual Studio Build Tools with C++ support, and WebView2. Run these commands from the repository root:
 
 ```powershell
 npm ci
 npm run tauri dev
 ```
 
-Сборка приложения без упаковки в установщик.
+Build without packaging an installer:
 
 ```powershell
 npm run tauri build -- --no-bundle
 ```
 
-## Выпуск обновлений
-
-1. Обновите версии в `package.json`, `src-tauri/Cargo.toml` и `src-tauri/tauri.conf.json`.
-2. Задайте `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` в окружении локальной сборки. Выполните `npm run tauri build`. Используйте ключ, соответствующий публичному ключу в конфигурации приложения.
-3. Выполните `node scripts/release-manifest.mjs <путь-к-установщику.exe>`. Рядом с установщиком и подписью появится `latest.json`.
-4. Опубликуйте установщик, его `.sig` и `latest.json` в GitHub Release с тегом `vX.Y.Z`. Отметьте релиз как последний стабильный выпуск.
-
-Кодек, пакеты, буферизацию и сопряжение можно проверить отдельно от интерфейса.
+Run the codec, packet, buffering, and pairing tests without the UI:
 
 ```powershell
 cargo test --locked --no-default-features --lib --manifest-path src-tauri/Cargo.toml
 ```
 
-## Устройство приложения
+## Architecture
 
-- `src/` содержит интерфейс React, TypeScript, Zustand и стили микшера.
-- `src-tauri/src/audio.rs` открывает WASAPI на рабочих потоках с отдельными COM-контекстами.
-- `src-tauri/src/media.rs` управляет независимыми кодировщиками и декодерами Opus. Пакеты идут через UDP, а пропуски маскируются Opus PLC.
-- `src-tauri/src/network.rs` отвечает за обнаружение, сопряжение, зашифрованное TCP-управление и переподключение. Ключ повторного подключения хранится в памяти до штатного отключения или выхода.
-- `src-tauri/src/protocol.rs` определяет двоичный заголовок, формирование ключей после X25519, аутентификацию и шифрование ChaCha20-Poly1305.
+- `src/` contains the React and TypeScript mixer UI, using Zustand for state.
+- `src-tauri/src/audio.rs` runs WASAPI capture and playback on worker threads with separate COM contexts.
+- `src-tauri/src/media.rs` manages independent Opus encoders and decoders. Audio packets travel over UDP, with Opus packet-loss concealment.
+- `src-tauri/src/network.rs` handles discovery, pairing, encrypted TCP control, and reconnects. The reconnect key stays in memory until a normal disconnect or exit.
+- `src-tauri/src/protocol.rs` defines packet headers, X25519-based key derivation, authentication, and ChaCha20-Poly1305 encryption.
 
-В интерфейсе RTT показывает время сетевого запроса и ответа. Целевые 50–100 мс относятся к сквозному аудиотракту и требуют измерения на двух физических компьютерах. Протокол поддерживает одну активную сессию на компьютер.
+The mixer’s RTT reading is network round-trip time, not end-to-end audio latency. The 50–100 ms end-to-end figure is a design target that requires measurement on two physical PCs. The app supports one active session per computer.
+
+## Release checklist
+
+1. Update the versions in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`.
+2. Set `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the local build environment, using the signing key that matches the public key in the app configuration. Run `npm run tauri build`.
+3. Run `node scripts/release-manifest.mjs <path-to-setup.exe>`. The script writes `latest.json` beside the installer and its signature.
+4. Publish the installer, its `.sig`, and `latest.json` in a GitHub Release tagged `vX.Y.Z`, then mark it as the latest stable release.
